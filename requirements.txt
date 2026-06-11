@@ -1,0 +1,34 @@
+# Web framework
+fastapi==0.115.12
+uvicorn[standard]==0.34.3
+
+# SQL — async
+sqlalchemy[asyncio]==2.0.41
+asyncpg==0.30.0
+alembic==1.16.1
+
+# MongoDB — async
+motor==3.7.1
+
+# RabbitMQ — async
+aio-pika==9.5.5
+
+# Config & validation
+pydantic-settings==2.9.1
+
+# Testing
+pytest==8.3.5
+pytest-asyncio==0.26.0
+httpx==0.28.1
+
+# Data generation / seeding
+faker==37.3.0
+
+# Google Gemini LLM
+google-generativeai==0.8.4
+
+# LLM observability / tracing
+langsmith==0.2.3
+
+# Web search (Reddit via DuckDuckGo)
+duckduckgo-search==5.3.1

@@ -1,0 +1,19 @@
+apiVersion: 1
+
+datasources:
+  - name: LeadPulse — PostgreSQL
+    uid: leadpulse-postgres
+    type: postgres
+    # Inside the Docker network Grafana reaches Postgres by service name,
+    # NOT by localhost:5434 (that mapping is only for the host machine).
+    url: postgres:5432
+    database: leadpulse
+    user: leadpulse
+    secureJsonData:
+      password: leadpulse_secret
+    jsonData:
+      sslmode: disable
+      postgresVersion: 1500   # Postgres 15.x
+      timescaledb: false
+    isDefault: true
+    editable: false
