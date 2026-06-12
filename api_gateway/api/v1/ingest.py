@@ -3,7 +3,7 @@
 from fastapi import APIRouter, HTTPException, status
 
 from api_gateway.core import rabbitmq
-from api_gateway.core.rabbitmq import RAW_LEADS_QUEUE
+from api_gateway.core.rabbitmq import COMPETITORS_QUEUE, RAW_LEADS_QUEUE
 from api_gateway.schemas.ingest import RawLeadData
 
 router = APIRouter(prefix="/ingest", tags=["Ingest"])
@@ -17,7 +17,10 @@ router = APIRouter(prefix="/ingest", tags=["Ingest"])
 )
 async def ingest_raw_lead(payload: RawLeadData) -> dict[str, str]:
     """Accept raw lead data, serialise it to JSON and push it onto the
-    RabbitMQ queue consumed by the AI worker.
+    RabbitMQ queue consumed by the matching AI worker.
+
+    Routing: source == "competitors" goes to the competitor-analysis worker,
+    everything else goes to the idea-validation worker.
 
     Returns HTTP 202 Accepted so the caller knows the message was queued but
     not yet processed.  Returns HTTP 503 if the broker is temporarily
@@ -25,8 +28,12 @@ async def ingest_raw_lead(payload: RawLeadData) -> dict[str, str]:
     """
     message_body: bytes = payload.model_dump_json().encode("utf-8")
 
+    queue_name = (
+        COMPETITORS_QUEUE if payload.source == "competitors" else RAW_LEADS_QUEUE
+    )
+
     try:
-        await rabbitmq.publish_message(RAW_LEADS_QUEUE, message_body)
+        await rabbitmq.publish_message(queue_name, message_body)
     except RuntimeError as exc:
         # Channel not ready — broker is restarting or not yet connected.
         raise HTTPException(

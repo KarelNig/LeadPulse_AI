@@ -9,8 +9,11 @@ from api_gateway.core.config import settings
 
 logger = logging.getLogger(__name__)
 
-# Queue that the AI worker consumes from.
+# Queue that the AI worker (idea validation) consumes from.
 RAW_LEADS_QUEUE = "raw_leads_queue"
+
+# Queue that the competitor-analysis worker consumes from.
+COMPETITORS_QUEUE = "competitors_queue"
 
 # Module-level singletons — managed exclusively through connect() / disconnect().
 _connection: aio_pika.abc.AbstractRobustConnection | None = None
@@ -36,10 +39,15 @@ async def connect() -> None:
     )
     _channel = await _connection.channel()
 
-    # Durable so the queue survives a broker restart.
+    # Durable so the queues survive a broker restart.
     await _channel.declare_queue(RAW_LEADS_QUEUE, durable=True)
+    await _channel.declare_queue(COMPETITORS_QUEUE, durable=True)
 
-    logger.info("RabbitMQ connected. Queue '%s' is ready.", RAW_LEADS_QUEUE)
+    logger.info(
+        "RabbitMQ connected. Queues '%s' and '%s' are ready.",
+        RAW_LEADS_QUEUE,
+        COMPETITORS_QUEUE,
+    )
 
 
 async def disconnect() -> None:
